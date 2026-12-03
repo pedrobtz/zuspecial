@@ -76,7 +76,7 @@ there is no automatic promotion when the real result is undefined:
 sc_jv(0.5, -1)
 #> [1] NaN
 sc_jv(0.5, -1 + 0i)
-#> [1] 5.551115e-17+0.6713967i
+#> [1] 1.470374e-16+0.6713967i
 ```
 
 R’s [`c()`](https://rdrr.io/r/base/c.html) makes a whole vector complex
