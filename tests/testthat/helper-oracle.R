@@ -295,10 +295,24 @@ boost_functions <- local({
   f$r_name[f$backend == "boost"]
 })
 
+# BH after SciPy 1.18.1's own Boost.Math (1.91.0) rounds these three
+# differently: with BH 1.93.0-1, 23 random rows were 1.5e-14 to 9e-14 from
+# SciPy on Linux and macOS (#68). Neither is wrong. Against mpmath at 80
+# digits both are within 1e-13 on all 23, Boost 1.93 the closer on 12.
+# xsref has no table for them, so test-betainc-exact.R holds them to mpmath.
+boost_moved <- c("sc_betainc", "sc_betaincc", "sc_betaincinv")
+boost_moved_tol <- 512 * .Machine$double.eps
+newer_boost <- package_version(zuspecial_info()$boost_version) > "1.91.0"
+
 scipy_row_tol <- function(entry, same_platform) {
   windows <- .Platform$OS.type == "windows"
   if (same_platform && !windows) {
-    return(rep_len(scipy_tol, length(entry$out)))
+    tol <- if (newer_boost && entry$r_name %in% boost_moved) {
+      boost_moved_tol
+    } else {
+      scipy_tol
+    }
+    return(rep_len(tol, length(entry$out)))
   }
   if (isTRUE(entry$no_xsref)) {
     tol <- rep_len(
@@ -320,4 +334,9 @@ scipy_row_tol <- function(entry, same_platform) {
   # has no correct digits to compare, so it is not compared.
   bound[bound >= 1] <- Inf
   pmax(scipy_tol, bound)
+}
+
+# Every value within 1e-12, relative, of one computed in high precision.
+expect_exact <- function(got, want) {
+  testthat::expect_lt(max(abs(got / want - 1)), 1e-12)
 }

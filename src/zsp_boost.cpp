@@ -8,6 +8,8 @@
 // A translation unit of its own: it includes no xsf kernels, only
 // xsf/error.h, so it cannot clash with zsp_shim.cpp (see there).
 
+#include "zsp_fp.h"
+
 #define BOOST_MATH_STANDALONE
 
 #include <cmath>
