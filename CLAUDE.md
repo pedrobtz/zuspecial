@@ -191,6 +191,11 @@ These come from the design and from Stages 1 and 2, and all are now in code.
 - **`src/Makevars` and `src/Makevars.win` keep `-DNDEBUG`.** Without it the
   bare `assert` in xsf's `specfun/specfun.h` links `abort`, which CRAN's
   compiled-code check rejects. `tools/check-symbols` catches it.
+- **`src/zsp_fp.h` comes first in `src/zsp_shim.cpp` and
+  `src/zsp_boost.cpp`.** It stops GCC on x86_64 Linux from fusing
+  `a * b + c`, which moved 39 functions away from SciPy on Ubuntu 26.04
+  (#68). It is a pragma because R CMD check rejects `-f` flags in
+  `src/Makevars`.
 - **The C table is append-only, and its header is plain C99.** Never
   reorder or remove a member of `zuspecial_api`; append, and
   `struct_size` tells consumers. A layout change in `zuspecial_complex`
@@ -226,8 +231,10 @@ These come from the design and from Stages 1 and 2, and all are now in code.
   (design §10). Regenerate it with `tools/known-windows` from the
   workflow's Windows `oracle-report` artifact, never by hand; the script
   refuses any failing row without an argument of at least 1e5.
-  xsref has no tables for the Boost-backed functions (Stage 4), which only
-  the SciPy tables cover.
+  xsref has no tables for the Boost-backed functions (Stage 4), which the
+  SciPy tables cover, and `test-betainc-exact.R` (mpmath) for `betainc`,
+  `betaincc` and `betaincinv`. Those three get 512 ulps against SciPy, not
+  64, when BH is newer than SciPy's own Boost.Math 1.91.0 (#68).
 - **Independent oracles are Suggests**: `gsl`, `Bessel`, `hypergeo`,
   `lamW`, `expint` (`test-oracle-packages.R`) and `Rmpfr` (`test-mpfr.R`),
   each behind `skip_if_not_installed()`. A disagreement is explained in the
