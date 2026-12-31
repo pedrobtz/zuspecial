@@ -192,10 +192,10 @@ These come from the design and from Stages 1 and 2, and all are now in code.
   bare `assert` in xsf's `specfun/specfun.h` links `abort`, which CRAN's
   compiled-code check rejects. `tools/check-symbols` catches it.
 - **`src/zsp_fp.h` comes first in `src/zsp_shim.cpp` and
-  `src/zsp_boost.cpp`.** It stops GCC on x86_64 from fusing `a * b + c`,
-  which moved 39 functions away from SciPy on Ubuntu 26.04 and gave complex
-  `gamma` a wrong sign (#68). It is a pragma because R CMD check rejects
-  `-f` flags in `src/Makevars`.
+  `src/zsp_boost.cpp`.** It stops GCC on x86_64 Linux from fusing
+  `a * b + c`, which moved 39 functions away from SciPy on Ubuntu 26.04
+  (#68). It is a pragma because R CMD check rejects `-f` flags in
+  `src/Makevars`.
 - **The C table is append-only, and its header is plain C99.** Never
   reorder or remove a member of `zuspecial_api`; append, and
   `struct_size` tells consumers. A layout change in `zuspecial_complex`

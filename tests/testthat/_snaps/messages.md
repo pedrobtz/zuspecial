@@ -1,57 +1,3 @@
-# errstate errors read well
-
-    Code
-      sc_seterr(domain = "loud")
-    Condition
-      Error in `sc_seterr()`:
-      ! `domain` must be one of "ignore", "warn" or "raise".
-    Code
-      sc_errstate(1, "warn")
-    Condition
-      Error in `sc_errstate()`:
-      ! Actions in `...` must be named `all` or an error code.
-
----
-
-    Code
-      sc_geterr()
-    Condition
-      Error:
-      ! The option `zuspecial.errstate` must be a named character vector of "ignore", "warn" or "raise", one per error code; set it with `sc_seterr()`.
-
-# an internal error says so
-
-    Code
-      zsp_eval("gamma", list(x = 1), outputs = c("a", "b", "c"))
-    Condition
-      Error:
-      ! Internal error: no loop for signature `d3`.
-
-# floating-point conditions count elements
-
-    Code
-      sc_errstate(sc_gamma(-1), singular = "warn")
-    Condition
-      Warning in `sc_gamma()`:
-      sc_gamma: singular in 1 element, first at index 1.
-    Output
-      [1] NaN
-    Code
-      sc_errstate(sc_gamma(c(1, -1, -2)), singular = "warn")
-    Condition
-      Warning in `sc_gamma()`:
-      sc_gamma: singular in 2 elements, first at index 2.
-    Output
-      [1]   1 NaN NaN
-
----
-
-    Code
-      sc_errstate(sc_gamma(c(1, -1)), singular = "raise")
-    Condition
-      Error in `sc_gamma()`:
-      ! sc_gamma: singular in 1 element, first at index 2.
-
 # argument errors read well
 
     Code
@@ -89,4 +35,58 @@
     Condition
       Error in `sc_spherical_jn()`:
       ! `derivative` must be `TRUE` or `FALSE`.
+
+# errstate errors read well
+
+    Code
+      sc_seterr(domain = "loud")
+    Condition
+      Error in `sc_seterr()`:
+      ! `domain` must be one of "ignore", "warn" or "raise".
+    Code
+      sc_errstate(1, "warn")
+    Condition
+      Error in `sc_errstate()`:
+      ! Actions in `...` must be named `all` or an error code.
+
+---
+
+    Code
+      sc_geterr()
+    Condition
+      Error:
+      ! The option `zuspecial.errstate` must be a named character vector of "ignore", "warn" or "raise", one per error code; set it with `sc_seterr()`.
+
+# floating-point conditions count elements
+
+    Code
+      sc_errstate(sc_gamma(-1), singular = "warn")
+    Condition
+      Warning in `sc_gamma()`:
+      sc_gamma: singular in 1 element, first at index 1.
+    Output
+      [1] NaN
+    Code
+      sc_errstate(sc_gamma(c(1, -1, -2)), singular = "warn")
+    Condition
+      Warning in `sc_gamma()`:
+      sc_gamma: singular in 2 elements, first at index 2.
+    Output
+      [1]   1 NaN NaN
+
+---
+
+    Code
+      sc_errstate(sc_gamma(c(1, -1)), singular = "raise")
+    Condition
+      Error in `sc_gamma()`:
+      ! sc_gamma: singular in 1 element, first at index 2.
+
+# an internal error says so
+
+    Code
+      zsp_eval("gamma", list(x = 1), outputs = c("a", "b", "c"))
+    Condition
+      Error:
+      ! Internal error: no loop for signature `d3`.
 

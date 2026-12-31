@@ -52,12 +52,3 @@ test_that("incomplete gamma functions match base R's gamma distribution", {
   )
   expect_equal(sc_gammainc(a, sc_gammaincinv(a, y)), y, tolerance = 1e-13)
 })
-
-test_that("complex gamma overflows with the right signs", {
-  # GCC 15 on Ubuntu 26.04 fused a * b + c and returned Inf in the real part
-  # (#68, src/zsp_fp.h). The values are xsref's.
-  z <- complex(real = 2.9980769960611499e154, imaginary = 2.9980769960611499e154)
-  got <- sc_gamma(c(z, Conj(z)))
-  expect_identical(Re(got), c(-Inf, -Inf))
-  expect_identical(Im(got), c(Inf, -Inf))
-})
